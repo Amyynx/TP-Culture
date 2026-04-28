@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartPlanner</title>
+<style>
+  /* 1. Define the missing CSS variables */
+  :root {
+    --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --border-radius-md: 8px;
+    --border-radius-lg: 16px;
+    --color-background-primary: #ffffff;
+    --color-background-secondary: #f3f4f6;
+    --color-border-secondary: #d1d5db;
+    --color-border-tertiary: #e5e7eb;
+    --color-text-primary: #1f2937;
+    --color-text-secondary: #6b7280;
+    --color-primary-brand: #534AB7;
+    --color-primary-hover: #3C3489;
+  }
+
+  /* 2. Global Resets & Body Styling */
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  
+  body {
+    font-family: var(--font-sans);
+    /* NEW: Interesting animated gradient background */
+    background: linear-gradient(-45deg, #e0e7ff, #ede9fe, #fae8ff, #f3e8ff);
+    background-size: 400% 400%;
+    animation: gradientBG 15s ease infinite;
+    color: var(--color-text-primary);
+    padding: 2rem 1rem;
+    min-height: 100vh;
+  }
+
+  /* Keyframes for the background animation */
+  @keyframes gradientBG {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  /* 3. The Container to fix the wide-screen issue */
+  .container {
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    border: 0;
+  }
+
+  /* Components */
+  .hero {
+    background: linear-gradient(135deg, #534AB7 0%, #3C3489 100%);
+    border-radius: var(--border-radius-lg);
+    padding: 2.5rem 2rem;
+    margin-bottom: 1.5rem;
+    color: #fff;
+    box-shadow: 0 10px 15px -3px rgba(83, 74, 183, 0.3);
+  }
+  .hero h1 { font-size: 28px; font-weight: 600; margin-bottom: .5rem; }
+  .hero p { font-size: 15px; opacity: .9; line-height: 1.5; }
+  
+  .badge {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.2);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-bottom: 1rem;
+    backdrop-filter: blur(4px);
+  }
+
+  .card {
+    background: var(--color-background-primary);
+    border: 1px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-lg);
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+  }
+
+  .section-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-text-secondary);
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    margin-bottom: 1rem;
+  }
+
+  /* Subject Inputs */
+  .subject-row {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .subject-row input {
+    height: 42px;
+    padding: 0 12px;
+    border-radius: var(--border-radius-md);
+    border: 1px solid var(--color-border-secondary);
+    font-size: 14px;
+    font-family: inherit;
+    transition: border-color 0.2s;
+  }
+  .subject-row input:focus {
+    outline: none;
+    border-color: var(--color-primary-brand);
+  }
+  .subject-row input[type=text] { flex: 2; }
+  .subject-row input[type=number] { width: 80px; text-align: center; }
+  .subject-row .color-dot { width: 16px; height: 16px; border-radius: 50%; flex-shrink: 0; }
+  
+  .remove-btn {
+    background: none; border: none; cursor: pointer;
+    font-size: 20px; color: #ef4444; padding: 0 8px; transition: opacity 0.2s;
+  }
+  .remove-btn:hover { opacity: 0.7; }
+
+  /* Buttons */
+  .add-btn {
+    background: #f8fafc; border: 1px dashed var(--color-border-secondary);
+    border-radius: var(--border-radius-md); padding: 10px 16px;
+    font-size: 14px; font-weight: 500; color: var(--color-text-secondary);
+    cursor: pointer; width: 100%; margin-top: 8px; transition: all 0.2s;
+  }
+  .add-btn:hover { background: var(--color-border-tertiary); color: var(--color-text-primary); }
+
+  .generate-btn {
+    width: 100%; background: var(--color-primary-brand); color: #fff;
+    border: none; border-radius: var(--border-radius-md); padding: 14px;
+    font-size: 16px; font-weight: 600; cursor: pointer; margin-top: 1rem;
+    transition: background 0.2s; box-shadow: 0 4px 6px -1px rgba(83, 74, 183, 0.2);
+  }
+  .generate-btn:hover { background: var(--color-primary-hover); }
+
+  .reset-btn {
+    width: 100%; background: none; border: 1px solid var(--color-border-secondary);
+    border-radius: var(--border-radius-md); padding: 12px; font-size: 14px; font-weight: 500;
+    color: var(--color-text-secondary); cursor: pointer; margin-top: 12px; transition: background 0.2s;
+  }
+  .reset-btn:hover { background: var(--color-background-secondary); }
+
+  /* Options */
+  .options-row { display: flex; gap: 16px; margin-bottom: 1rem; flex-wrap: wrap; }
+  .option-group { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 140px; }
+  .option-group label { font-size: 13px; font-weight: 500; color: var(--color-text-secondary); }
+  .option-group select {
+    height: 42px; padding: 0 12px; border-radius: var(--border-radius-md);
+    border: 1px solid var(--color-border-secondary); font-size: 14px; font-family: inherit;
+    background: #fff; cursor: pointer;
+  }
+
+  /* Grid / Table */
+  .grid-wrap { overflow-x: auto; border: 1px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); }
+  table.schedule { width: 100%; border-collapse: collapse; min-width: 600px; }
+  table.schedule th {
+    font-size: 13px; font-weight: 600; color: var(--color-text-secondary);
+    padding: 12px 8px; text-align: center; border-bottom: 1px solid var(--color-border-tertiary);
+    background: var(--color-background-secondary);
+  }
+  table.schedule td { padding: 6px; text-align: center; vertical-align: middle; border-bottom: 1px solid var(--color-border-tertiary); }
+  table.schedule tr:last-child td { border-bottom: none; }
+  
+  .slot {
+    border-radius: 6px; padding: 8px 6px; font-size: 13px; font-weight: 500;
+    cursor: default; line-height: 1.4; min-height: 44px; display: flex;
+    align-items: center; justify-content: center;
+  }
+  .slot.empty { background: var(--color-background-secondary); color: var(--color-text-secondary); font-size: 12px; }
+  .time-cell { font-size: 12px; font-weight: 500; color: var(--color-text-secondary); padding: 8px 12px; white-space: nowrap; text-align: right; background: #fafafa; }
+
+  /* Summary Chips */
+  .summary-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 1.5rem; }
+  .summary-chip {
+    display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500;
+    padding: 6px 14px; border-radius: 20px; background: var(--color-background-secondary);
+  }
+  .chip-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .hint { font-size: 13px; color: var(--color-text-secondary); margin-top: 1rem; text-align: center; }
+</style>
+</head>
+<body>
+
+<main class="container">
+  
+  <h2 class="sr-only">SmartPlanner — automatic weekly schedule generator</h2>
+
+  <div class="hero">
+    <div class="badge">Weekly Planner</div>
+    <h1>SmartPlanner</h1>
+    <p>Enter your subjects and how many hours you want to study each week — we'll build a smart schedule for you automatically.</p>
+  </div>
+
+  <div class="card" id="input-card">
+    <div class="section-title">Your subjects & weekly hours</div>
+    <div id="subjects-list"></div>
+    <button class="add-btn" onclick="addSubject()">+ Add another subject</button>
+
+    <div style="margin-top: 2rem;">
+      <div class="section-title">Schedule settings</div>
+      <div class="options-row">
+        <div class="option-group">
+          <label>Days per week</label>
+          <select id="days-count">
+            <option value="5">5 days (Mon–Fri)</option>
+            <option value="6">6 days (Mon–Sat)</option>
+            <option value="7">7 days (All week)</option>
+          </select>
+        </div>
+        <div class="option-group">
+          <label>Slots per day</label>
+          <select id="slots-count">
+            <option value="4">4 slots</option>
+            <option value="6" selected>6 slots</option>
+            <option value="8">8 slots</option>
+          </select>
+        </div>
+        <div class="option-group">
+          <label>Start time</label>
+          <select id="start-time">
+            <option value="7">7:00 AM</option>
+            <option value="8" selected>8:00 AM</option>
+            <option value="9">9:00 AM</option>
+            <option value="10">10:00 AM</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <button class="generate-btn" onclick="generate()">Generate my schedule</button>
+    <button class="reset-btn" onclick="resetAll()">Reset to default</button>
+  </div>
+
+  <div id="result-area"></div>
+
+</main>
+
+<script>
+  const COLORS = [
+    { bg: '#EEEDFE', text: '#3C3489', dot: '#534AB7' },
+    { bg: '#E1F5EE', text: '#085041', dot: '#1D9E75' },
+    { bg: '#FAECE7', text: '#712B13', dot: '#D85A30' },
+    { bg: '#FBEAF0', text: '#72243E', dot: '#D4537E' },
+    { bg: '#EAF3DE', text: '#27500A', dot: '#639922' },
+    { bg: '#FAEEDA', text: '#633806', dot: '#BA7517' },
+    { bg: '#E6F1FB', text: '#0C447C', dot: '#378ADD' },
+    { bg: '#FCEBEB', text: '#791F1F', dot: '#E24B4A' }
+  ];
+  const DAYS_ALL = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+  
+  let subjects = [];
+  let idCounter = 0;
+
+  function addSubject(name = '', hours = 2) {
+    const id = idCounter++;
+    const color = COLORS[subjects.length % COLORS.length];
+    subjects.push({ id, name, hours, color });
+    renderSubjects();
+  }
+
+  function removeSubject(id) {
+    subjects = subjects.filter(s => s.id !== id);
+    renderSubjects();
+  }
+
+  function renderSubjects() {
+    const list = document.getElementById('subjects-list');
+    list.innerHTML = '';
+    
+    subjects.forEach((s, i) => {
+      const row = document.createElement('div');
+      row.className = 'subject-row';
+      row.innerHTML = `
+        <div class="color-dot" style="background:${s.color.dot}"></div>
+        <input type="text" placeholder="e.g. Mathematics" value="${s.name}" oninput="subjects[${i}].name=this.value" />
+        <input type="number" min="1" max="40" value="${s.hours}" oninput="subjects[${i}].hours=Math.max(1,parseInt(this.value)||1)" title="Hours per week"/>
+        <span style="font-size:13px; color:var(--color-text-secondary); white-space:nowrap;">hrs/wk</span>
+        <button class="remove-btn" onclick="removeSubject(${s.id})" title="Remove Subject">×</button>
+      `;
+      list.appendChild(row);
+    });
+  }
+
+  function generate() {
+    const named = subjects.filter(s => s.name.trim());
+    if (!named.length) {
+      alert('Please add at least one named subject first!');
+      return;
+    }
+
+    const daysCount = parseInt(document.getElementById('days-count').value);
+    const slotsCount = parseInt(document.getElementById('slots-count').value);
+    const startHour = parseInt(document.getElementById('start-time').value);
+    const days = DAYS_ALL.slice(0, daysCount);
+
+    const totalSlots = daysCount * slotsCount;
+    const totalHours = named.reduce((sum, s) => sum + s.hours, 0);
+
+    // Build the slot pool based on weight
+    let pool = [];
+    named.forEach(s => {
+      const slots = Math.round((s.hours / totalHours) * totalSlots);
+      for (let i = 0; i < slots; i++) pool.push(s);
+    });
+    
+    // Fill remaining slots with nulls (free periods)
+    while (pool.length < totalSlots) pool.push(null);
+    pool = pool.slice(0, totalSlots);
+
+    // Shuffle array (Fisher-Yates)
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+
+    // Distribute into grid
+    const grid = [];
+    for (let d = 0; d < daysCount; d++) {
+      grid.push(pool.slice(d * slotsCount, (d + 1) * slotsCount));
+    }
+
+    // Generate time labels
+    const timeLabels = [];
+    for (let i = 0; i < slotsCount; i++) {
+      const h = startHour + i;
+      const ampm = h >= 12 ? 'PM' : 'AM';
+      const h12 = h > 12 ? h - 12 : h === 0 ? 12 : h;
+      
+      const h2 = h + 1;
+      const ampm2 = h2 >= 12 ? 'PM' : 'AM';
+      const h12_2 = h2 > 12 ? h2 - 12 : h2 === 0 ? 12 : h2;
+      
+      timeLabels.push(`${h12} ${ampm} – ${h12_2} ${ampm2}`);
+    }
+
+    // Calculate actual counts assigned
+    const counts = {};
+    named.forEach(s => counts[s.id] = 0);
+    pool.forEach(s => { if (s) counts[s.id] = (counts[s.id] || 0) + 1; });
+
+    // Build HTML Result
+    let html = `
+      <div class="card">
+        <div class="section-title">Your Weekly Schedule</div>
+        <div class="summary-row">
+    `;
+    
+    named.forEach(s => {
+      const c = counts[s.id] || 0;
+      html += `
+        <div class="summary-chip">
+          <div class="chip-dot" style="background:${s.color.dot}"></div>
+          <span style="color:var(--color-text-primary)">${s.name}</span>
+          <span style="color:var(--color-text-secondary); font-weight:normal;">${c}h</span>
+        </div>
+      `;
+    });
+    
+    html += `
+        </div>
+        <div class="grid-wrap">
+          <table class="schedule">
+            <thead>
+              <tr>
+                <th style="width: 100px;">Time</th>
+    `;
+    
+    days.forEach(d => html += `<th>${d}</th>`);
+    html += `</tr></thead><tbody>`;
+
+    for (let slot = 0; slot < slotsCount; slot++) {
+      html += `<tr><td class="time-cell">${timeLabels[slot]}</td>`;
+      for (let d = 0; d < daysCount; d++) {
+        const s = grid[d][slot];
+        if (s) {
+          html += `<td><div class="slot" style="background:${s.color.bg};color:${s.color.text}">${s.name}</div></td>`;
+        } else {
+          html += `<td><div class="slot empty">Free</div></td>`;
+        }
+      }
+      html += `</tr>`;
+    }
+    
+    html += `
+            </tbody>
+          </table>
+        </div>
+        <p class="hint">💡 Tip: Click "Generate my schedule" again to shuffle and get a different arrangement.</p>
+      </div>
+    `;
+
+    const resultArea = document.getElementById('result-area');
+    resultArea.innerHTML = html;
+    resultArea.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function resetAll() {
+    subjects = [];
+    idCounter = 0;
+    document.getElementById('result-area').innerHTML = '';
+    
+    // Add some default subjects to start
+    addSubject('Mathematics', 4);
+    addSubject('Physics', 3);
+    addSubject('History', 2);
+    addSubject('Literature', 2);
+    
+    renderSubjects();
+  }
+
+  // Initialize app
+  resetAll();
+</script>
+</body>
+</html>

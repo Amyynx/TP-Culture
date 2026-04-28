@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QuizBuilder - Fixed</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+  
+  body { 
+    background-color: #f4f7f8; 
+    color: #334155;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 2rem 1rem;
+  }
+
+  .app { 
+    background: #ffffff; 
+    width: 100%;
+    max-width: 600px; 
+    border-radius: 16px; 
+    box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+    padding: 2rem; 
+  }
+
+  /* Screen Management (The Fix for showing/hiding) */
+  .screen { display: none; }
+  .screen.active-screen { display: block; }
+
+  .header { text-align: center; margin-bottom: 2rem; }
+  .header h1 { font-size: 24px; font-weight: 600; color: #0f172a; }
+  .header p { font-size: 14px; color: #64748b; margin-top: 6px; }
+  
+  label { font-size: 14px; font-weight: 500; color: #475569; display: block; margin-bottom: 8px; }
+
+  input[type=text] { 
+    width: 100%; 
+    padding: 12px 16px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 15px;
+    transition: all 0.2s;
+  }
+  input[type=text]:focus {
+    outline: none;
+    border-color: #6366f1;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+  }
+
+  .card { 
+    background: #f8fafc; 
+    border: 1px solid #e2e8f0; 
+    border-radius: 12px; 
+    padding: 1.5rem; 
+    margin-bottom: 1.5rem; 
+  }
+
+  .propositions { display: flex; flex-direction: column; gap: 12px; margin-bottom: 1.5rem; }
+  .prop-row { display: flex; align-items: center; gap: 12px; }
+  .prop-row input[type=radio] { 
+    accent-color: #6366f1; 
+    transform: scale(1.3); 
+    cursor: pointer;
+  }
+
+  .btn-primary { 
+    background: #6366f1; 
+    border: none; 
+    border-radius: 8px; 
+    padding: 12px 24px; 
+    font-size: 15px; 
+    font-weight: 600; 
+    color: #fff; 
+    cursor: pointer; 
+    transition: background 0.2s, transform 0.1s;
+    width: 100%;
+  }
+  .btn-primary:hover:not(:disabled) { background: #4f46e5; }
+  .btn-primary:active:not(:disabled) { transform: scale(0.98); }
+  .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .tab-bar { display: flex; background: #f1f5f9; border-radius: 10px; padding: 6px; margin-bottom: 1.5rem; }
+  .tab { 
+    flex: 1; text-align: center; padding: 10px; font-size: 14px; font-weight: 600; 
+    border-radius: 8px; cursor: pointer; color: #64748b; border: none; background: transparent; transition: all 0.2s;
+  }
+  .tab.active { background: #ffffff; color: #6366f1; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+
+  .q-item { 
+    background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; 
+    padding: 12px 16px; margin-bottom: 10px; display: flex; justify-content: space-between; 
+    align-items: center; box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+  }
+  .q-item .q-text { color: #0f172a; font-weight: 500; flex: 1; font-size: 14px; }
+  .q-item .q-answer { font-size: 13px; color: #10b981; margin: 0 12px; font-weight: 500; }
+  .q-del { background: none; border: none; color: #94a3b8; cursor: pointer; font-size: 20px; transition: color 0.2s; }
+  .q-del:hover { color: #ef4444; }
+  .empty-state { text-align: center; padding: 2rem; color: #94a3b8; font-size: 14px; border: 2px dashed #e2e8f0; border-radius: 12px; }
+
+  .progress-bar-wrap { background: #e2e8f0; border-radius: 100px; height: 8px; margin-bottom: 2rem; overflow: hidden; }
+  .progress-bar { background: #6366f1; border-radius: 100px; height: 100%; transition: width 0.4s ease; width: 0%; }
+  .q-number { font-size: 13px; font-weight: 600; color: #64748b; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .q-question { font-size: 20px; font-weight: 600; color: #0f172a; margin-bottom: 1.5rem; line-height: 1.4; }
+  
+  .choices { display: flex; flex-direction: column; gap: 10px; margin-bottom: 1.5rem; }
+  .choice-btn { 
+    background: #ffffff; border: 2px solid #e2e8f0; border-radius: 10px; 
+    padding: 14px 18px; text-align: left; font-size: 15px; font-weight: 500;
+    color: #334155; cursor: pointer; transition: all 0.2s; 
+  }
+  .choice-btn:hover:not(:disabled) { border-color: #6366f1; background: #f8fafc; color: #6366f1; }
+  .choice-btn.correct { background: #ecfdf5 !important; border-color: #10b981 !important; color: #047857 !important; }
+  .choice-btn.wrong { background: #fef2f2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
+
+  .result-score { font-size: 64px; font-weight: 700; color: #6366f1; margin-top: 1rem; text-align: center; }
+  .result-sub { font-size: 16px; color: #475569; margin-top: 8px; margin-bottom: 2rem; font-weight: 500; text-align: center; }
+  .result-breakdown { text-align: left; margin-bottom: 2rem; background: #f8fafc; padding: 1.5rem; border-radius: 12px; }
+  .section-title { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: #64748b; margin-bottom: 1rem; }
+  .rb-item { display: flex; align-items: flex-start; gap: 12px; padding: 12px 0; border-top: 1px solid #e2e8f0; font-size: 14px; }
+  .rb-item:first-of-type { border-top: none; padding-top: 0; }
+  .rb-icon { font-size: 18px; line-height: 1.2; }
+  .rb-q { font-weight: 600; color: #0f172a; margin-bottom: 4px; }
+  .rb-a { color: #64748b; line-height: 1.4; }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="header">
+    <h1>QuizBuilder</h1>
+    <p>Create your questions, then test your knowledge</p>
+  </div>
+
+  <div id="builder-screen" class="screen active-screen">
+    <div class="tab-bar">
+      <button class="tab active" id="btn-tab-add" onclick="switchTab('add')">Add Question</button>
+      <button class="tab" id="btn-tab-list" onclick="switchTab('list')">My Quiz (0)</button>
+    </div>
+
+    <div id="tab-add">
+      <div class="card">
+        <label>What's your question?</label>
+        <input type="text" id="q-input" placeholder="e.g. What is the capital of France?" style="margin-bottom:1.5rem;" />
+        
+        <label>Answers (Click the circle for the correct one)</label>
+        <div class="propositions">
+          <div class="prop-row"><input type="radio" name="correctChoice" value="0" /><input type="text" class="prop-input" placeholder="Choice A" /></div>
+          <div class="prop-row"><input type="radio" name="correctChoice" value="1" /><input type="text" class="prop-input" placeholder="Choice B" /></div>
+          <div class="prop-row"><input type="radio" name="correctChoice" value="2" /><input type="text" class="prop-input" placeholder="Choice C" /></div>
+          <div class="prop-row"><input type="radio" name="correctChoice" value="3" /><input type="text" class="prop-input" placeholder="Choice D" /></div>
+        </div>
+        
+        <div>
+          <button class="btn-primary" onclick="addQuestion()">+ Save Question</button>
+          <div id="add-msg" style="font-size:13px; color:#ef4444; margin-top:10px; display:none; text-align:center; font-weight:500;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-list" style="display:none;">
+      <div id="q-list"></div>
+      <div style="margin-top: 1.5rem;">
+        <button class="btn-primary" id="launch-btn" onclick="startQuiz()" disabled>Launch Quiz Now</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="quiz-screen" class="screen">
+    <div class="q-number" id="q-num"></div>
+    <div class="progress-bar-wrap"><div class="progress-bar" id="progress-bar"></div></div>
+    <div class="q-question" id="q-question"></div>
+    <div class="choices" id="choices"></div>
+    <button class="btn-primary" id="next-btn" onclick="goToNextQuestion()" style="display:none;">Next Question →</button>
+  </div>
+
+  <div id="result-screen" class="screen">
+    <div class="result-score" id="result-score"></div>
+    <div class="result-sub" id="result-sub"></div>
+    <div class="result-breakdown" id="result-breakdown"></div>
+    <button class="btn-primary" onclick="resetQuizBuilder()">Create a New Quiz</button>
+  </div>
+</div>
+
+<script>
+// Master State Variables
+let quizQuestions = [];
+let currentIndex = 0;
+let userScore = 0;
+let userPicks = [];
+let isQuestionAnswered = false;
+
+// 1. Tab Switching Logic
+function switchTab(tab) {
+  document.getElementById('tab-add').style.display = tab === 'add' ? 'block' : 'none';
+  document.getElementById('tab-list').style.display = tab === 'list' ? 'block' : 'none';
+  document.getElementById('btn-tab-add').className = tab === 'add' ? 'tab active' : 'tab';
+  document.getElementById('btn-tab-list').className = tab === 'list' ? 'tab active' : 'tab';
+  if (tab === 'list') { refreshQuestionList(); }
+}
+
+// 2. Add Question Logic
+function addQuestion() {
+  const qText = document.getElementById('q-input').value.trim();
+  const inputs = document.querySelectorAll('.prop-input');
+  const radios = document.getElementsByName('correctChoice');
+  
+  let propArray = [];
+  inputs.forEach(input => propArray.push(input.value.trim()));
+  
+  let correctIndex = -1;
+  for (let i = 0; i < radios.length; i++) {
+    if (radios[i].checked) correctIndex = i;
+  }
+  
+  const msgLabel = document.getElementById('add-msg');
+  
+  if (!qText) { return displayError(msgLabel, 'Please enter a question.'); }
+  if (propArray.includes('')) { return displayError(msgLabel, 'Please fill in all 4 choices.'); }
+  if (correctIndex === -1) { return displayError(msgLabel, 'Please select the correct answer circle.'); }
+  
+  // Save Question
+  quizQuestions.push({ question: qText, choices: propArray, answer: correctIndex });
+  
+  // Clear Form
+  document.getElementById('q-input').value = '';
+  inputs.forEach(inp => inp.value = '');
+  for (let i = 0; i < radios.length; i++) radios[i].checked = false;
+  
+  // Update UI List
+  document.getElementById('btn-tab-list').textContent = 'My Quiz (' + quizQuestions.length + ')';
+  document.getElementById('launch-btn').disabled = false;
+  
+  // Automatically jump to the list
+  switchTab('list');
+}
+
+function displayError(element, text) {
+  element.textContent = text;
+  element.style.display = 'block';
+  setTimeout(() => { element.style.display = 'none'; }, 3000);
+}
+
+// 3. Render List of Questions
+function refreshQuestionList() {
+  const listContainer = document.getElementById('q-list');
+  listContainer.innerHTML = '';
+  
+  if (quizQuestions.length === 0) {
+    listContainer.innerHTML = '<div class="empty-state">No questions yet. Go back to "Add Question".</div>';
+    return;
+  }
+  
+  quizQuestions.forEach((item, index) => {
+    const div = document.createElement('div');
+    div.className = 'q-item';
+    div.innerHTML = `
+      <div class="q-text">${index + 1}. ${escapeHTML(item.question)}</div>
+      <div class="q-answer">✓ ${escapeHTML(item.choices[item.answer])}</div>
+      <button class="q-del" onclick="deleteQuestion(${index})">×</button>
+    `;
+    listContainer.appendChild(div);
+  });
+}
+
+function deleteQuestion(index) {
+  quizQuestions.splice(index, 1);
+  document.getElementById('btn-tab-list').textContent = 'My Quiz (' + quizQuestions.length + ')';
+  if (quizQuestions.length === 0) document.getElementById('launch-btn').disabled = true;
+  refreshQuestionList();
+}
+
+function escapeHTML(str) { 
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); 
+}
+
+// 4. Screen Controller
+function showScreen(screenId) {
+  document.getElementById('builder-screen').classList.remove('active-screen');
+  document.getElementById('quiz-screen').classList.remove('active-screen');
+  document.getElementById('result-screen').classList.remove('active-screen');
+  
+  document.getElementById(screenId).classList.add('active-screen');
+}
+
+// 5. Quiz Game Logic
+function startQuiz() {
+  currentIndex = 0;
+  userScore = 0;
+  userPicks = [];
+  showScreen('quiz-screen');
+  loadQuestion();
+}
+
+function loadQuestion() {
+  isQuestionAnswered = false;
+  const currentItem = quizQuestions[currentIndex];
+  
+  document.getElementById('q-num').textContent = 'Question ' + (currentIndex + 1) + ' of ' + quizQuestions.length;
+  document.getElementById('progress-bar').style.width = ((currentIndex) / quizQuestions.length * 100) + '%';
+  document.getElementById('q-question').textContent = currentItem.question;
+  document.getElementById('next-btn').style.display = 'none';
+  
+  // Safely build buttons to guarantee clickability
+  const choicesContainer = document.getElementById('choices');
+  choicesContainer.innerHTML = '';
+  
+  currentItem.choices.forEach((choiceText, index) => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.innerText = choiceText;
+    btn.onclick = function() { submitAnswer(index, btn); };
+    choicesContainer.appendChild(btn);
+  });
+}
+
+function submitAnswer(selectedIndex, clickedButton) {
+  if (isQuestionAnswered) return;
+  isQuestionAnswered = true;
+  
+  const currentItem = quizQuestions[currentIndex];
+  const allButtons = document.getElementById('choices').getElementsByTagName('button');
+  
+  // Disable all buttons so user can't click twice
+  for (let i = 0; i < allButtons.length; i++) {
+    allButtons[i].disabled = true;
+  }
+  
+  // Check Math
+  if (selectedIndex === currentItem.answer) {
+    clickedButton.classList.add('correct');
+    userScore++;
+  } else {
+    clickedButton.classList.add('wrong');
+    allButtons[currentItem.answer].classList.add('correct');
+  }
+  
+  userPicks.push(selectedIndex);
+  
+  // Prepare Next Step
+  const nextBtn = document.getElementById('next-btn');
+  nextBtn.style.display = 'block';
+  nextBtn.textContent = currentIndex < quizQuestions.length - 1 ? 'Next Question →' : 'See Results';
+  
+  if (currentIndex === quizQuestions.length - 1) {
+    document.getElementById('progress-bar').style.width = '100%';
+  }
+}
+
+function goToNextQuestion() {
+  currentIndex++;
+  if (currentIndex < quizQuestions.length) {
+    loadQuestion();
+  } else {
+    finishQuiz();
+  }
+}
+
+// 6. Results Logic
+function finishQuiz() {
+  showScreen('result-screen');
+  
+  const percentage = Math.round((userScore / quizQuestions.length) * 100);
+  document.getElementById('result-score').textContent = percentage + '%';
+  
+  let feedback = percentage === 100 ? 'Perfect score!' : percentage >= 70 ? 'Great job!' : 'Keep practicing!';
+  document.getElementById('result-sub').textContent = `You got ${userScore} out of ${quizQuestions.length} correct. ${feedback}`;
+  
+  const breakdownContainer = document.getElementById('result-breakdown');
+  breakdownContainer.innerHTML = '<div class="section-title">Review Your Answers</div>';
+  
+  quizQuestions.forEach((item, index) => {
+    const picked = userPicks[index];
+    const isCorrect = picked === item.answer;
+    
+    const div = document.createElement('div');
+    div.className = 'rb-item';
+    
+    let answerHTML = isCorrect 
+      ? `<span style="color:#10b981;font-weight:500;">Correct:</span> ${escapeHTML(item.choices[item.answer])}`
+      : `<span style="color:#ef4444;font-weight:500;">Your answer:</span> ${escapeHTML(item.choices[picked])}<br>
+         <span style="color:#10b981;font-weight:500;">Correct answer:</span> ${escapeHTML(item.choices[item.answer])}`;
+         
+    div.innerHTML = `
+      <span class="rb-icon">${isCorrect ? '✅' : '❌'}</span>
+      <div>
+        <div class="rb-q">${escapeHTML(item.question)}</div>
+        <div class="rb-a">${answerHTML}</div>
+      </div>
+    `;
+    breakdownContainer.appendChild(div);
+  });
+}
+
+function resetQuizBuilder() {
+  quizQuestions = [];
+  document.getElementById('btn-tab-list').textContent = 'My Quiz (0)';
+  document.getElementById('launch-btn').disabled = true;
+  document.getElementById('progress-bar').style.width = '0%';
+  showScreen('builder-screen');
+  switchTab('add');
+}
+</script>
+</body>
+</html>

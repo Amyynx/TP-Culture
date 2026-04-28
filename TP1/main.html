@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MiniBudget - TND Version</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --danger: #ef4444;
+            --danger-hover: #dc2626;
+            --success: #10b981;
+            --bg: #f3f4f6;
+            --card-bg: #ffffff;
+            --text-main: #1f2937;
+            --text-muted: #6b7280;
+            --border: #e5e7eb;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+            margin: 0;
+        }
+
+        .app-container {
+            background: var(--card-bg);
+            width: 100%;
+            max-width: 480px;
+            padding: 2rem;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            position: relative;
+        }
+
+        h1 { 
+            text-align: center; 
+            color: var(--text-main); 
+            font-size: 1.5rem;
+            margin-top: 0;
+            margin-bottom: 1.5rem; 
+        }
+
+        .alert {
+            background-color: #fef2f2;
+            border: 1px solid #fecaca;
+            color: var(--danger);
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            text-align: center;
+            font-size: 0.9rem;
+            font-weight: 500;
+            display: none;
+        }
+
+        .section-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .card {
+            background: #f9fafb;
+            border: 1px solid var(--border);
+            padding: 16px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        input, select, button {
+            width: 100%;
+            padding: 12px;
+            margin: 6px 0;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .btn-add { 
+            background-color: var(--primary); 
+            color: white; 
+            border: none; 
+            cursor: pointer; 
+            font-weight: 600; 
+            margin-top: 10px;
+        }
+        
+        .btn-add:hover { background-color: var(--primary-hover); }
+
+        .btn-receipt {
+            background-color: #e5e7eb;
+            color: var(--text-main);
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-receipt:hover { background-color: #d1d5db; }
+
+        .btn-reset { 
+            background-color: transparent; 
+            color: var(--danger); 
+            border: 1px solid var(--danger); 
+            cursor: pointer; 
+            margin-top: 20px; 
+            font-weight: 600; 
+        }
+
+        .btn-reset:hover { background-color: var(--danger); color: white; }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin: 20px 0;
+        }
+
+        .stat-box {
+            padding: 16px;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid var(--border);
+        }
+
+        .stat-box small { color: var(--text-muted); font-weight: 500; display: block; margin-bottom: 4px; }
+        .stat-box .value { font-size: 1.25rem; font-weight: 700; color: var(--text-main); }
+        .total-box { background: #f8fafc; }
+        .limit-box { background: #f0fdf4; border-color: #bbf7d0; }
+        .limit-box .value { color: var(--success); }
+
+        /* MODAL STYLES (The Pop-up) */
+        .modal-overlay {
+            display: none; 
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(3px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            width: 90%;
+            max-width: 450px;
+            border-radius: 16px;
+            padding: 24px;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-muted);
+            width: auto;
+            padding: 0;
+            margin: 0;
+        }
+
+        .close-btn:hover { color: var(--text-main); }
+
+        /* Receipt List Styles */
+        ul { list-style: none; padding: 0; margin-top: 10px; }
+        
+        li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        li:last-child { border-bottom: none; }
+        .expense-info { display: flex; flex-direction: column; }
+        .expense-desc { font-weight: 500; }
+        .expense-cat { font-size: 0.8rem; color: var(--text-muted); }
+
+        .category-sum {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 20px;
+            background: #f9fafb;
+            padding: 16px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        .category-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 6px;
+        }
+        
+        .currency { font-size: 0.8em; color: var(--text-muted); margin-left: 2px; }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <h1>💸 Mon MiniBudget</h1>
+
+    <div id="budget-alert" class="alert"></div>
+
+    <div class="card">
+        <label class="section-title">Budget Mensuel</label>
+        <input type="number" id="budget-limit" placeholder="Ex: 1000 TND" oninput="saveLimit()">
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-box total-box">
+            <small>Total Dépensé</small>
+            <div class="value" id="total-val">0.000 <span class="currency">TND</span></div>
+        </div>
+        <div class="stat-box limit-box">
+            <small>Reste à Dépenser</small>
+            <div class="value" id="remaining-val">---</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <label class="section-title">Nouvelle Dépense</label>
+        <input type="text" id="desc" placeholder="Que venez-vous d'acheter ?">
+        <input type="number" id="amount" placeholder="Montant (ex: 25.500)">
+        <select id="category">
+            <option value="Alimentation">🍎 Alimentation & Courses</option>
+            <option value="Logement">🏠 Loyer & Factures</option>
+            <option value="Transport">🚗 Transport & Carburant</option>
+            <option value="Loisirs">☕ Loisirs & Sorties</option>
+            <option value="Santé">🩺 Santé & Pharmacie</option>
+            <option value="Shopping">🛍️ Shopping & Vêtements</option>
+            <option value="Épargne">💰 Épargne</option>
+            <option value="Autre">📦 Autre</option>
+        </select>
+        <button class="btn-add" onclick="addExpense()">Ajouter la dépense</button>
+    </div>
+
+    <button class="btn-receipt" onclick="toggleReceipt(true)">🧾 Voir mon reçu</button>
+</div>
+
+<div id="receipt-modal" class="modal-overlay" onclick="handleOutsideClick(event)">
+    <div class="modal-content">
+        <button class="close-btn" onclick="toggleReceipt(false)">×</button>
+        <h2 style="margin-top: 0;">🧾 Historique</h2>
+        
+        <ul id="expense-list"></ul>
+        <div id="category-totals" class="category-sum"></div>
+
+        <button class="btn-reset" onclick="resetApp()">🗑️ Réinitialiser le mois</button>
+    </div>
+</div>
+
+<script>
+    let expenses = JSON.parse(localStorage.getItem('tnd_budget_app')) || [];
+    let savedLimit = localStorage.getItem('tnd_budget_limit') || '';
+    
+    document.getElementById('budget-limit').value = savedLimit;
+    const CURRENCY = "TND";
+
+    function saveLimit() {
+        const limitVal = document.getElementById('budget-limit').value;
+        localStorage.setItem('tnd_budget_limit', limitVal);
+        render();
+    }
+
+    function addExpense() {
+        const descInput = document.getElementById('desc');
+        const amountInput = document.getElementById('amount');
+        const category = document.getElementById('category').value;
+        const alertBox = document.getElementById('budget-alert');
+
+        const desc = descInput.value.trim();
+        const amount = parseFloat(amountInput.value);
+        const limit = parseFloat(document.getElementById('budget-limit').value) || 0;
+
+        alertBox.style.display = 'none';
+
+        if (!desc || isNaN(amount) || amount <= 0) {
+            showAlert("Veuillez entrer un nom et un montant valide.");
+            return;
+        }
+
+        let currentTotal = expenses.reduce((sum, exp) => sum + exp.amount, 0);
+
+        if (limit > 0 && (currentTotal + amount) > limit) {
+            const overage = ((currentTotal + amount) - limit).toFixed(3);
+            showAlert(`Dépense refusée ! Cela dépasserait votre budget de ${overage} TND.`);
+            return; 
+        }
+
+        expenses.push({ id: Date.now(), desc, amount, category });
+        save();
+        
+        descInput.value = '';
+        amountInput.value = '';
+        descInput.focus();
+    }
+
+    function showAlert(message) {
+        const alertBox = document.getElementById('budget-alert');
+        alertBox.textContent = message;
+        alertBox.style.display = 'block';
+        setTimeout(() => { alertBox.style.display = 'none'; }, 5000);
+    }
+
+    function resetApp() {
+        if(confirm("Voulez-vous vraiment effacer toutes les données ? Cette action est irréversible.")) {
+            expenses = [];
+            document.getElementById('budget-limit').value = '';
+            localStorage.removeItem('tnd_budget_app');
+            localStorage.removeItem('tnd_budget_limit');
+            render();
+            toggleReceipt(false); // Close modal after reset
+        }
+    }
+
+    function save() {
+        localStorage.setItem('tnd_budget_app', JSON.stringify(expenses));
+        render();
+    }
+
+    // Modal Logic
+    function toggleReceipt(show) {
+        const modal = document.getElementById('receipt-modal');
+        modal.style.display = show ? 'flex' : 'none';
+    }
+
+    // Close modal if user clicks outside the white box
+    function handleOutsideClick(event) {
+        if (event.target.id === 'receipt-modal') {
+            toggleReceipt(false);
+        }
+    }
+
+    function render() {
+        const list = document.getElementById('expense-list');
+        const totalDisp = document.getElementById('total-val');
+        const remainDisp = document.getElementById('remaining-val');
+        const catDisp = document.getElementById('category-totals');
+        const limit = parseFloat(document.getElementById('budget-limit').value) || 0;
+
+        list.innerHTML = '';
+        let total = 0;
+        let sums = {};
+
+        if (expenses.length === 0) {
+            list.innerHTML = '<li style="color: var(--text-muted); justify-content: center;">Aucune dépense pour le moment.</li>';
+        }
+
+        expenses.forEach(exp => {
+            total += exp.amount;
+            sums[exp.category] = (sums[exp.category] || 0) + exp.amount;
+            
+            list.innerHTML += `
+            <li>
+                <div class="expense-info">
+                    <span class="expense-desc">${exp.desc}</span>
+                    <span class="expense-cat">${exp.category}</span>
+                </div>
+                <strong>${exp.amount.toFixed(3)} <span class="currency">${CURRENCY}</span></strong>
+            </li>`;
+        });
+
+        totalDisp.innerHTML = `${total.toFixed(3)} <span class="currency">${CURRENCY}</span>`;
+        
+        if (limit > 0) {
+            let remaining = limit - total;
+            remainDisp.innerHTML = `${remaining.toFixed(3)} <span class="currency">${CURRENCY}</span>`;
+            
+            if (remaining < (limit * 0.1)) {
+                remainDisp.style.color = "var(--danger)";
+            } else {
+                remainDisp.style.color = "var(--success)";
+            }
+        } else {
+            remainDisp.innerHTML = `---`;
+            remainDisp.style.color = "inherit";
+        }
+
+        if (Object.keys(sums).length > 0) {
+            catDisp.style.display = 'block';
+            catDisp.innerHTML = '<strong style="display:block; margin-bottom:10px; color:var(--text-main);">Dépenses par catégorie :</strong>';
+            for (let c in sums) {
+                catDisp.innerHTML += `
+                <div class="category-row">
+                    <span>${c}</span>
+                    <strong>${sums[c].toFixed(3)} <span class="currency">${CURRENCY}</span></strong>
+                </div>`;
+            }
+        } else {
+            catDisp.style.display = 'none';
+        }
+    }
+
+    render();
+</script>
+
+</body>
+</html>
